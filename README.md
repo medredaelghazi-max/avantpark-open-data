@@ -1,24 +1,18 @@
-# Avantpark Smart Operations V2.0
+# Open Data Service
 
-## 1. GitHub (nur öffentliche Daten)
-Repository `medredaelghazi-max/avantpark-open-data` öffentlich erstellen. Nur Inhalt von `GitHub/` hochladen, inklusive `.github/workflows/update_data.yml`. Settings → Actions → General: Schreibzugriff für Workflows erlauben, falls durch Organisation blockiert. Actions → Update public data → Run workflow. Danach automatisch alle 15 Minuten geplant; Wetter etwa stündlich. Keine Office-Dateien hochladen. Quellen können ausfallen; Zeitstempel im Portal prüfen. GitHub-Termin ist nicht garantiert. Vor öffentlicher Weiterverteilung Nutzungsbedingungen der Datenquellen prüfen.
+Automated collection and processing of publicly available
+weather, traffic and road infrastructure data.
 
-## 2. Excel
-Office/Avantpark_Einsatzplanung_Easy.xlsx in geschützte SharePoint-Bibliothek legen. Jürgen und Rudolf bearbeiten die zwei Eingabeblätter. Keine personenbezogenen Daten auf GitHub. Startorte und Fahrzeiten eintragen. Das Portal liest freigegebene Datensätze aus geschützten JSON-Dateien, nicht direkt aus Excel.
+## Features
 
-## 3. SharePoint & Microsoft-Anmeldung
-IT erstellt Entra Single-Tenant App (SPA), Redirect URI exakt die veröffentlichte HubSpot-Seite, delegierte Graph-Berechtigung Files.Read.All nach Freigabe. Kein Client Secret im Browser. SharePoint-Bibliothek mit Ordner `Smart Operations/Portal` erstellen. Für jede Datei `<UPN in Kleinbuchstaben>.json` Vererbung aufheben und nur betreffende Person sowie Office/Flow-Konto berechtigen. Office-Dateien für Jürgen/Rudolf enthalten alle freigegebenen Einsätze. Mitarbeiter-Dateien nur eigene Einsätze. Andere Benutzer dürfen keine Dateien lesen, auch nicht direkt per Graph. Test mit zwei Mitarbeiterkonten zwingend. Für eine restriktivere Graph-Berechtigung kann IT eine andere Datenzugriffsarchitektur wählen. Keine anonymen Freigabelinks.
+- Weather forecasts
+- Traffic information
+- Roadworks and road closures
+- Regional public holidays
+- Automated data updates
+- JSON data export
 
-## 4. Power Automate (manuelle einmalige Einrichtung)
-Die beigefügte Excel hat Kopfzeilen in Zeile 3. In Excel Online je Blatt den tatsächlich benötigten Bereich ab Zeile 3 als Tabelle formatieren: `Plan`, `Carparks`, `Mitarbeiter`, `Abwesenheiten`. Keine Leerzeilen als Aufträge behandeln. In Mitarbeiter die Firmen-E-Mail/UPN eintragen. Für Office zwei UPNs separat konfigurieren. Flow: Recurrence 15 min → Excel Online Business List rows present in a table (Pagination aktivieren) für Plan, Carparks und Mitarbeiter → Filter freigegebener Zeilen → Select Felder entsprechend `Office/plan-schema.json`; Carpark-Adresse anhand Auswahl-ID aus Carparks ergänzen; Datum als ISO YYYY-MM-DD und Startzeit HH:mm normalisieren. Pro Mitarbeiter Filter array nach Mitarbeitername, JSON mit aktualisiertem UTC-Zeitstempel und rows erzeugen. SharePoint Update file für jeweils vorab angelegte Datei (Berechtigungen nicht überschreiben). Office-Dateien mit allen Zeilen aktualisieren. Abwesenheiten getrennt prüfen; keine Krankheitsdetails veröffentlichen. Die Flows sind eine Einrichtungsanleitung, kein importierbares Power-Automate-Paket.
+## Data Sources
 
-Freitag 14 Uhr (Zeitzone Berlin): zweiter Recurrence-Flow → freigegebene nächste Woche nach Datumsbereich Montag–Sonntag filtern → Teams Nachricht im Kanal posten, idealerweise nur Portal-Link plus Zeitraum. Montag 06 Uhr entsprechender Reminder. Änderungen: Vergleich der normalisierten Zeilen mit vorherigem Stand und Teams-Nachricht bei Änderung, erst nach Freigabe. Für produktive Konfliktprüfung Tagesarbeitszeit summieren, Abwesenheiten, Feiertage und überlappende Zeiten prüfen; Versand bei Konflikt stoppen. Diese Flow-Regeln müssen in Microsoft 365 noch eingerichtet werden.
-
-## 5. HubSpot
-Design Manager → HTML + HubL → Inhalt von HubSpot/operations.html einfügen. `TENANT_ID`, `CLIENT_ID`, `DRIVE_ID` ersetzen, veröffentlichen. Optional zusätzlicher HubSpot-Seitenpasswortschutz. Die GitHub-Adresse ist bereits gesetzt. Microsoft-Anmeldung ist erforderlich. `preview.html` ist eine lokale Ansicht ohne HubL, keine Umgehung der Anmeldung.
-
-## Grenzen
-Keine Serverinstallation. Öffentliche Daten werden über HTTPS-Schnittstellen ohne kommerziellen Schlüssel geladen. Keine eigene automatische Routenoptimierung: Google Maps Navigation übernimmt aktuelle Route; Fahrzeiten im Plan sind manuell. Verkehrsmeldungen nach Autobahn auswählbar, kein automatisches Matching zur Route, keine Live-Staugeschwindigkeiten. Wetter am Ziel benötigt Koordinaten im JSON (optional), Feiertage Bundeslandcode (optional). Historische Verkehrsdaten fehlen. Keine tatsächlichen Microsoft-/HubSpot-/GitHub-Konten konfiguriert. Keine persönlichen Daten in GitHub. V2 ist ein Einrichtungsprojekt, kein fertig ausgerollter Dienst.
-
-## 6. Design (Avantpark-Look)
-`HubSpot/operations.html` und `preview.html` sind im Avantpark-Design: helle Oberfläche, Logo im Kopf (eingebettet, keine externe Datei nötig), Navy/Blau/Limette wie im Logo, heutiger Tag hervorgehoben, Navigationsbutton, Footer „Planning · Dispatch · Field Service“, mobil und druckfreundlich. Logo und Seiten-Icon sind als Base64 direkt im HTML. Zum Austauschen des Logos den `data:image/png;base64,…`-Wert der `<img class="logo">` ersetzen. Funktionen und Datenfluss sind unverändert.
+- Deutscher Wetterdienst (DWD)
+- Autobahn GmbH
